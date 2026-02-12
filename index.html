@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hızlı Büyüyen İşletme Hesaplama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            font-size: 1rem;
+            color: #8892b0;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 36px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .icon-sales {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+        }
+
+        .icon-employment {
+            background: linear-gradient(135deg, #f857a6, #ff5858);
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .section-header span {
+            font-size: 0.85rem;
+            color: #8892b0;
+            font-weight: 400;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .year-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(58, 123, 213, 0.2);
+            color: #3a7bd5;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .form-group input {
+            padding: 14px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            outline: none;
+            width: 100%;
+        }
+
+        .form-group input::placeholder {
+            color: #4a5568;
+            font-size: 0.85rem;
+        }
+
+        .form-group input:focus {
+            border-color: #3a7bd5;
+            background: rgba(58, 123, 213, 0.08);
+            box-shadow: 0 0 0 4px rgba(58, 123, 213, 0.1);
+        }
+
+        .form-group input:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-calculate {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: #fff;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-calculate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-calculate:hover::before {
+            left: 100%;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(58, 123, 213, 0.4);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        /* Result Panel */
+        .result-panel {
+            display: none;
+            border-radius: 20px;
+            padding: 36px;
+            backdrop-filter: blur(12px);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-panel.success {
+            display: block;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .result-panel.fail {
+            display: block;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .result-panel.success .result-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .result-panel.fail .result-badge {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .result-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-panel.success .result-title {
+            color: #10b981;
+        }
+
+        .result-panel.fail .result-title {
+            color: #ef4444;
+        }
+
+        .result-subtitle {
+            color: #8892b0;
+            font-size: 0.95rem;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .metric-value.pass {
+            color: #10b981;
+        }
+
+        .metric-value.fail-val {
+            color: #ef4444;
+        }
+
+        .metric-note {
+            font-size: 0.8rem;
+            color: #8892b0;
+            margin-top: 4px;
+        }
+
+        .metric-note .check {
+            color: #10b981;
+        }
+
+        .metric-note .cross {
+            color: #ef4444;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .details-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8892b0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-weight: 600;
+        }
+
+        .details-table td {
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #c9d1d9;
+        }
+
+        .details-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .details-table td:not(:first-child) {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .details-table th:not(:first-child) {
+            text-align: right;
+        }
+
+        .reasons-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .reasons-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+            color: #ef4444;
+            font-size: 0.9rem;
+        }
+
+        .reasons-list li::before {
+            content: '!';
+            position: absolute;
+            left: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            top: 10px;
+        }
+
+        .formula-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+
+        .formula-box h4 {
+            font-size: 0.8rem;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .formula-text {
+            font-family: 'Courier New', monospace;
+            color: #3a7bd5;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            padding: 20px;
+            color: #4a5568;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.6rem;
+            }
+
+            .form-section {
+                padding: 24px;
+            }
+
+            .result-panel {
+                padding: 24px;
+            }
+
+            .details-table {
+                font-size: 0.8rem;
+            }
+
+            .details-table th, .details-table td {
+                padding: 8px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="./img/apsis.png" alt="apsis logo" class="apsis-logo" width="10%">
+            <h1>Hızlı Büyüyen İşletme Hesaplama</h1>
+            <p>Şirketinizin KOSGEB Hızlı Büyüyen İşletme kriterlerini karşılayıp karşılamadığını hesaplayın. Net satış hasılatı ve prim gün sayısı verilerini girin.</p>
+        </header>
+
+        <div class="form-section">
+            <div class="section-header">
+                <div class="section-icon icon-sales">$</div>
+                <div>
+                    <h2>Net Satış Hasılatı <span>(TL)</span></h2>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <span class="year-badge">2021</span>
+                    <label>Net Satış</label>
+                    <input type="text" id="satis2021" placeholder="0,00" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <span class="year-badge">2022</span>
+                    <label>Net Satış</label>
+                    <input type="text" id="satis2022" placeholder="0,00" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <span class="year-badge">2023</span>
+                    <label>Net Satış</label>
+                    <input type="text" id="satis2023" placeholder="0,00" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <span class="year-badge">2024</span>
+                    <label>Net Satış</label>
+                    <input type="text" id="satis2024" placeholder="0,00" inputmode="decimal">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="section-header">
+                <div class="section-icon icon-employment">&#9782;</div>
+                <div>
+                    <h2>Prim Gün Sayısı</h2>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <span class="year-badge">2021</span>
+                    <label>Prim Gün</label>
+                    <input type="text" id="prim2021" placeholder="0" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <span class="year-badge">2022</span>
+                    <label>Prim Gün</label>
+                    <input type="text" id="prim2022" placeholder="0" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <span class="year-badge">2023</span>
+                    <label>Prim Gün</label>
+                    <input type="text" id="prim2023" placeholder="0" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <span class="year-badge">2024</span>
+                    <label>Prim Gün</label>
+                    <input type="text" id="prim2024" placeholder="0" inputmode="numeric">
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-calculate" onclick="hesapla()">Hızlı Büyüme Koşulunu Hesapla</button>
+
+        <div id="resultPanel" class="result-panel"></div>
+
+        <footer>
+            Hızlı Büyüyen İşletme Hesaplama &mdash; KOSGEB Kriterleri Baz Alınmıştır
+        </footer>
+    </div>
+
+    <script>
+        // Deflatör sabitleri (2024 baz yıl)
+        const DEFLATOR = {
+            2021: 0.19079,
+            2022: 0.37299,
+            2023: 0.62775,
+            2024: 1.00000
+        };
+
+        const MIN_PRIM_GUN = 3600;
+        const MIN_BUYUME = 0.10; // %10
+
+        // Binlik ayraç formatlama
+        function formatNumber(num) {
+            return num.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatPercent(num) {
+            return (num * 100).toLocaleString('tr-TR', {
+                minimumFractionDigits: 3,
+                maximumFractionDigits: 3
+            });
+        }
+
+        // Input değerini parse et (virgül ve nokta destekli)
+        function parseInput(val) {
+            if (!val) return NaN;
+            // Binlik ayraç noktalarını kaldır, virgülü noktaya çevir
+            val = val.replace(/\./g, '').replace(/,/g, '.');
+            return parseFloat(val);
+        }
+
+        // Input formatla (yazarken binlik ayraç ekle)
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('blur', function () {
+                const val = parseInput(this.value);
+                if (!isNaN(val)) {
+                    if (this.id.startsWith('satis')) {
+                        this.value = formatNumber(val);
+                    } else {
+                        this.value = val.toLocaleString('tr-TR', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 1
+                        });
+                    }
+                }
+            });
+        });
+
+        function hesapla() {
+            // Değerleri oku
+            const satis = {
+                2021: parseInput(document.getElementById('satis2021').value),
+                2022: parseInput(document.getElementById('satis2022').value),
+                2023: parseInput(document.getElementById('satis2023').value),
+                2024: parseInput(document.getElementById('satis2024').value)
+            };
+
+            const prim = {
+                2021: parseInput(document.getElementById('prim2021').value),
+                2022: parseInput(document.getElementById('prim2022').value),
+                2023: parseInput(document.getElementById('prim2023').value),
+                2024: parseInput(document.getElementById('prim2024').value)
+            };
+
+            // Validasyon
+            for (const yil of [2021, 2022, 2023, 2024]) {
+                if (isNaN(satis[yil]) || satis[yil] < 0) {
+                    alert(`${yil} yılı Net Satış Hasılatı geçerli bir sayı olmalıdır.`);
+                    return;
+                }
+                if (isNaN(prim[yil]) || prim[yil] < 0) {
+                    alert(`${yil} yılı Prim Gün Sayısı geçerli bir sayı olmalıdır.`);
+                    return;
+                }
+            }
+
+            // Deflatör uygulanmış satış
+            const deflatorluSatis = {};
+            for (const yil of [2021, 2022, 2023, 2024]) {
+                deflatorluSatis[yil] = satis[yil] / DEFLATOR[yil];
+            }
+
+            // Ortalama büyüme hesapla (geometrik ortalama, 3 yıllık)
+            // ³√(değer_t / değer_{t-3}) - 1
+            const primBuyume = Math.pow(prim[2024] / prim[2021], 1 / 3) - 1;
+            const satisBuyume = Math.pow(deflatorluSatis[2024] / deflatorluSatis[2021], 1 / 3) - 1;
+
+            // Koşulları kontrol et
+            const baslangicKosulu = prim[2021] >= MIN_PRIM_GUN;
+            const istihdamBuyumeKosulu = primBuyume >= MIN_BUYUME;
+            const satisBuyumeKosulu = satisBuyume >= MIN_BUYUME;
+            const buyumeKosulu = istihdamBuyumeKosulu || satisBuyumeKosulu;
+            const hizliBuyuyen = baslangicKosulu && buyumeKosulu;
+
+            // Sonuç panelini oluştur
+            const panel = document.getElementById('resultPanel');
+            const reasons = [];
+
+            if (!baslangicKosulu) {
+                reasons.push(`Başlangıç yılı (2021) prim gün sayısı ${formatNumber(prim[2021]).replace(/,00$/, '')} < 3.600 (en az 10 çalışan gerekli)`);
+            }
+            if (!buyumeKosulu) {
+                reasons.push(`Ne istihdam (%${formatPercent(primBuyume)}) ne de net satış (%${formatPercent(satisBuyume)}) ortalama büyümesi %10'u aşıyor`);
+            }
+
+            let html = `
+                <div class="result-badge">
+                    ${hizliBuyuyen ? '&#10004; KOŞUL SAĞLANIYOR' : '&#10008; KOŞUL SAĞLANMIYOR'}
+                </div>
+                <div class="result-title">
+                    ${hizliBuyuyen ? 'Hızlı Büyüyen İşletme' : 'Hızlı Büyüyen İşletme Değil'}
+                </div>
+                <div class="result-subtitle">
+                    ${hizliBuyuyen
+                        ? 'Şirketiniz KOSGEB Hızlı Büyüyen İşletme kriterlerini karşılamaktadır.'
+                        : 'Şirketiniz KOSGEB Hızlı Büyüyen İşletme kriterlerini karşılamamaktadır.'}
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">İstihdam Ortalama Büyüme</div>
+                        <div class="metric-value ${istihdamBuyumeKosulu ? 'pass' : 'fail-val'}">
+                            %${formatPercent(primBuyume)}
+                        </div>
+                        <div class="metric-note">
+                            ${istihdamBuyumeKosulu
+                                ? '<span class="check">&#10004;</span> &ge; %10 koşulunu sağlıyor'
+                                : '<span class="cross">&#10008;</span> &lt; %10 koşulunu sağlamıyor'}
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Net Satış Ortalama Büyüme</div>
+                        <div class="metric-value ${satisBuyumeKosulu ? 'pass' : 'fail-val'}">
+                            %${formatPercent(satisBuyume)}
+                        </div>
+                        <div class="metric-note">
+                            ${satisBuyumeKosulu
+                                ? '<span class="check">&#10004;</span> &ge; %10 koşulunu sağlıyor'
+                                : '<span class="cross">&#10008;</span> &lt; %10 koşulunu sağlamıyor'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card" style="margin-bottom: 24px">
+                    <div class="metric-label">Başlangıç Yılı Prim Gün Sayısı (2021)</div>
+                    <div class="metric-value ${baslangicKosulu ? 'pass' : 'fail-val'}">
+                        ${prim[2021].toLocaleString('tr-TR')}
+                    </div>
+                    <div class="metric-note">
+                        ${baslangicKosulu
+                            ? '<span class="check">&#10004;</span> &ge; 3.600 (en az 10 çalışan)'
+                            : '<span class="cross">&#10008;</span> &lt; 3.600 (en az 10 çalışan gerekli)'}
+                    </div>
+                </div>
+
+                ${!hizliBuyuyen ? `
+                <div style="margin-bottom: 24px">
+                    <div class="metric-label" style="margin-bottom: 8px">Sağlanamayan Koşullar</div>
+                    <ul class="reasons-list">
+                        ${reasons.map(r => `<li>${r}</li>`).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+
+                <table class="details-table">
+                    <thead>
+                        <tr>
+                            <th>Yıl</th>
+                            <th>Prim Gün</th>
+                            <th>Net Satış (TL)</th>
+                            <th>Deflatör</th>
+                            <th>Deflatörlü Satış (TL)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${[2021, 2022, 2023, 2024].map(y => `
+                            <tr>
+                                <td>${y}</td>
+                                <td>${prim[y].toLocaleString('tr-TR')}</td>
+                                <td>${formatNumber(satis[y])}</td>
+                                <td>${DEFLATOR[y].toFixed(5)}</td>
+                                <td>${formatNumber(deflatorluSatis[y])}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <div class="formula-box">
+                    <h4>Kullanılan Formül</h4>
+                    <div class="formula-text">
+                        Ortalama Büyüme = &#8731;(Değer<sub>2024</sub> / Değer<sub>2021</sub>) &minus; 1<br><br>
+                        İstihdam: &#8731;(${prim[2024].toLocaleString('tr-TR')} / ${prim[2021].toLocaleString('tr-TR')}) &minus; 1 = <strong>%${formatPercent(primBuyume)}</strong><br>
+                        Net Satış: &#8731;(${formatNumber(deflatorluSatis[2024])} / ${formatNumber(deflatorluSatis[2021])}) &minus; 1 = <strong>%${formatPercent(satisBuyume)}</strong>
+                    </div>
+                </div>
+            `;
+
+            panel.innerHTML = html;
+            panel.className = `result-panel ${hizliBuyuyen ? 'success' : 'fail'}`;
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
