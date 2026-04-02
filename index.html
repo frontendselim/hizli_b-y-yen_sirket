@@ -480,11 +480,6 @@
             </div>
             <div class="form-grid">
                 <div class="form-group">
-                    <span class="year-badge">2021</span>
-                    <label>Net Satış</label>
-                    <input type="text" id="satis2021" placeholder="0,00" inputmode="decimal">
-                </div>
-                <div class="form-group">
                     <span class="year-badge">2022</span>
                     <label>Net Satış</label>
                     <input type="text" id="satis2022" placeholder="0,00" inputmode="decimal">
@@ -499,6 +494,11 @@
                     <label>Net Satış</label>
                     <input type="text" id="satis2024" placeholder="0,00" inputmode="decimal">
                 </div>
+                <div class="form-group">
+                    <span class="year-badge">2025</span>
+                    <label>Net Satış</label>
+                    <input type="text" id="satis2025" placeholder="0,00" inputmode="decimal">
+                </div>
             </div>
         </div>
 
@@ -510,11 +510,6 @@
                 </div>
             </div>
             <div class="form-grid">
-                <div class="form-group">
-                    <span class="year-badge">2021</span>
-                    <label>Prim Gün</label>
-                    <input type="text" id="prim2021" placeholder="0" inputmode="numeric">
-                </div>
                 <div class="form-group">
                     <span class="year-badge">2022</span>
                     <label>Prim Gün</label>
@@ -530,6 +525,11 @@
                     <label>Prim Gün</label>
                     <input type="text" id="prim2024" placeholder="0" inputmode="numeric">
                 </div>
+                <div class="form-group">
+                    <span class="year-badge">2025</span>
+                    <label>Prim Gün</label>
+                    <input type="text" id="prim2025" placeholder="0" inputmode="numeric">
+                </div>
             </div>
         </div>
 
@@ -543,12 +543,12 @@
     </div>
 
     <script>
-        // Deflatör sabitleri (2024 baz yıl)
+        // Deflatör sabitleri (2025 baz yıl)
         const DEFLATOR = {
-            2021: 0.19079,
-            2022: 0.37299,
-            2023: 0.62775,
-            2024: 1.00000
+            2022: 0.27477,
+            2023: 0.46014,
+            2024: 0.73319,
+            2025: 1.00000
         };
 
         const MIN_PRIM_GUN = 3600;
@@ -597,21 +597,21 @@
         function hesapla() {
             // Değerleri oku
             const satis = {
-                2021: parseInput(document.getElementById('satis2021').value),
                 2022: parseInput(document.getElementById('satis2022').value),
                 2023: parseInput(document.getElementById('satis2023').value),
-                2024: parseInput(document.getElementById('satis2024').value)
+                2024: parseInput(document.getElementById('satis2024').value),
+                2025: parseInput(document.getElementById('satis2025').value)
             };
 
             const prim = {
-                2021: parseInput(document.getElementById('prim2021').value),
                 2022: parseInput(document.getElementById('prim2022').value),
                 2023: parseInput(document.getElementById('prim2023').value),
-                2024: parseInput(document.getElementById('prim2024').value)
+                2024: parseInput(document.getElementById('prim2024').value),
+                2025: parseInput(document.getElementById('prim2025').value)
             };
 
             // Validasyon
-            for (const yil of [2021, 2022, 2023, 2024]) {
+            for (const yil of [2022, 2023, 2024, 2025]) {
                 if (isNaN(satis[yil]) || satis[yil] < 0) {
                     alert(`${yil} yılı Net Satış Hasılatı geçerli bir sayı olmalıdır.`);
                     return;
@@ -624,17 +624,17 @@
 
             // Deflatör uygulanmış satış
             const deflatorluSatis = {};
-            for (const yil of [2021, 2022, 2023, 2024]) {
+            for (const yil of [2022, 2023, 2024, 2025]) {
                 deflatorluSatis[yil] = satis[yil] / DEFLATOR[yil];
             }
 
             // Ortalama büyüme hesapla (geometrik ortalama, 3 yıllık)
             // ³√(değer_t / değer_{t-3}) - 1
-            const primBuyume = Math.pow(prim[2024] / prim[2021], 1 / 3) - 1;
-            const satisBuyume = Math.pow(deflatorluSatis[2024] / deflatorluSatis[2021], 1 / 3) - 1;
+            const primBuyume = Math.pow(prim[2025] / prim[2022], 1 / 3) - 1;
+            const satisBuyume = Math.pow(deflatorluSatis[2025] / deflatorluSatis[2022], 1 / 3) - 1;
 
             // Koşulları kontrol et
-            const baslangicKosulu = prim[2021] >= MIN_PRIM_GUN;
+            const baslangicKosulu = prim[2022] >= MIN_PRIM_GUN;
             const istihdamBuyumeKosulu = primBuyume >= MIN_BUYUME;
             const satisBuyumeKosulu = satisBuyume >= MIN_BUYUME;
             const buyumeKosulu = istihdamBuyumeKosulu || satisBuyumeKosulu;
@@ -645,7 +645,7 @@
             const reasons = [];
 
             if (!baslangicKosulu) {
-                reasons.push(`Başlangıç yılı (2021) prim gün sayısı ${formatNumber(prim[2021]).replace(/,00$/, '')} < 3.600 (en az 10 çalışan gerekli)`);
+                reasons.push(`Başlangıç yılı (2022) prim gün sayısı ${formatNumber(prim[2022]).replace(/,00$/, '')} < 3.600 (en az 10 çalışan gerekli)`);
             }
             if (!buyumeKosulu) {
                 reasons.push(`Ne istihdam (%${formatPercent(primBuyume)}) ne de net satış (%${formatPercent(satisBuyume)}) ortalama büyümesi %10'u aşıyor`);
@@ -690,9 +690,9 @@
                 </div>
 
                 <div class="metric-card" style="margin-bottom: 24px">
-                    <div class="metric-label">Başlangıç Yılı Prim Gün Sayısı (2021)</div>
+                    <div class="metric-label">Başlangıç Yılı Prim Gün Sayısı (2022)</div>
                     <div class="metric-value ${baslangicKosulu ? 'pass' : 'fail-val'}">
-                        ${prim[2021].toLocaleString('tr-TR')}
+                        ${prim[2022].toLocaleString('tr-TR')}
                     </div>
                     <div class="metric-note">
                         ${baslangicKosulu
@@ -721,7 +721,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        ${[2021, 2022, 2023, 2024].map(y => `
+                        ${[2022, 2023, 2024, 2025].map(y => `
                             <tr>
                                 <td>${y}</td>
                                 <td>${prim[y].toLocaleString('tr-TR')}</td>
@@ -736,9 +736,9 @@
                 <div class="formula-box">
                     <h4>Kullanılan Formül</h4>
                     <div class="formula-text">
-                        Ortalama Büyüme = &#8731;(Değer<sub>2024</sub> / Değer<sub>2021</sub>) &minus; 1<br><br>
-                        İstihdam: &#8731;(${prim[2024].toLocaleString('tr-TR')} / ${prim[2021].toLocaleString('tr-TR')}) &minus; 1 = <strong>%${formatPercent(primBuyume)}</strong><br>
-                        Net Satış: &#8731;(${formatNumber(deflatorluSatis[2024])} / ${formatNumber(deflatorluSatis[2021])}) &minus; 1 = <strong>%${formatPercent(satisBuyume)}</strong>
+                        Ortalama Büyüme = &#8731;(Değer<sub>2025</sub> / Değer<sub>2022</sub>) &minus; 1<br><br>
+                        İstihdam: &#8731;(${prim[2025].toLocaleString('tr-TR')} / ${prim[2022].toLocaleString('tr-TR')}) &minus; 1 = <strong>%${formatPercent(primBuyume)}</strong><br>
+                        Net Satış: &#8731;(${formatNumber(deflatorluSatis[2025])} / ${formatNumber(deflatorluSatis[2022])}) &minus; 1 = <strong>%${formatPercent(satisBuyume)}</strong>
                     </div>
                 </div>
             `;
